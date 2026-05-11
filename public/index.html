@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>md-preview</title>
+<link rel="stylesheet" href="/public/highlight-theme.min.css" />
+<link rel="stylesheet" href="/public/styles.css" />
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div id="sidebar-title"></div>
+    <div id="tree"></div>
+  </aside>
+  <main id="main">
+    <header id="main-header">
+      <span id="current-file">(no file selected)</span>
+      <span id="header-actions">
+        <button id="edit-toggle" disabled>Edit</button>
+        <button id="save-btn" disabled>Save</button>
+      </span>
+    </header>
+    <div id="conflict-banner" hidden></div>
+    <section id="content">
+      <article id="preview"></article>
+      <div id="editor-wrap" hidden>
+        <textarea id="editor" spellcheck="false"></textarea>
+        <div id="drop-overlay" hidden>Drop image to insert</div>
+      </div>
+    </section>
+    <div id="toast" hidden></div>
+  </main>
+</div>
+<script src="/public/marked.min.js"></script>
+<script src="/public/highlight.min.js"></script>
+<script src="/public/app.js"></script>
+</body>
+</html>
