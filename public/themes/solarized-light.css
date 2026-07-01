@@ -1,0 +1,8 @@
+:root {
+  --bg:#fdf6e3; --bg-elev:#eee8d5; --bg-hover:#e3ddc8;
+  --text:#586e75; --muted:#93a1a1; --accent:#268bd2;
+  --accent-soft:rgba(38,139,210,.15); --border:#ded8c3;
+  --danger:#dc322f; --warn:#b58900;
+  --font-body:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --font-mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+}

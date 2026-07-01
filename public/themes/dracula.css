@@ -1,0 +1,8 @@
+:root {
+  --bg:#282a36; --bg-elev:#21222c; --bg-hover:#343746;
+  --text:#f8f8f2; --muted:#6272a4; --accent:#bd93f9;
+  --accent-soft:rgba(189,147,249,.15); --border:#44475a;
+  --danger:#ff5555; --warn:#f1fa8c;
+  --font-body:system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+}
