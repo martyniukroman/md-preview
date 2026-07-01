@@ -7,6 +7,24 @@
 <link id="hljs-css" rel="stylesheet" href="/public/hljs-dark.css" />
 <link id="theme-css" rel="stylesheet" href="/public/themes/github-dark.css" />
 <link rel="stylesheet" href="/public/theme-previews.css" />
+<script>
+(function () {
+  var VALID = { 'github-dark':1, 'github-light':1, 'dracula':1, 'nord':1, 'solarized-light':1, 'sepia':1 };
+  var LIGHT = { 'github-light':1, 'solarized-light':1, 'sepia':1 };
+  var t = 'github-dark', s = 1;
+  try {
+    var st = localStorage.getItem('mdpreview.theme');
+    if (VALID[st]) t = st;
+    var ss = parseFloat(localStorage.getItem('mdpreview.fontScale'));
+    if (isFinite(ss)) s = Math.min(1.6, Math.max(0.8, Math.round(ss * 10) / 10));
+  } catch (e) { /* storage unavailable: fall back to defaults */ }
+  document.documentElement.style.setProperty('--font-scale', String(s));
+  var hljs = document.getElementById('hljs-css');
+  var theme = document.getElementById('theme-css');
+  if (hljs)  hljs.href  = '/public/hljs-' + (LIGHT[t] ? 'light' : 'dark') + '.css';
+  if (theme) theme.href = '/public/themes/' + t + '.css';
+})();
+</script>
 </head>
 <body>
 <div id="app">
