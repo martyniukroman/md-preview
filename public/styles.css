@@ -194,3 +194,17 @@ body {
 .theme-tile-chip { width: 12px; height: 12px; border-radius: 50%; background: var(--sw, #888); flex: none; }
 .theme-tile.selected { outline: 2px solid var(--accent); outline-offset: 1px; }
 .theme-tile.selected .theme-tile-name::after { content: " ✓"; }
+
+#font-controls { display: flex; align-items: center; gap: 10px; }
+#font-controls button {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px 10px;
+  cursor: pointer;
+  min-width: 34px;
+}
+#font-controls button:hover:not(:disabled) { background: var(--bg-hover); }
+#font-controls button:disabled { opacity: .5; cursor: not-allowed; }
+#font-readout { min-width: 44px; text-align: center; color: var(--muted); cursor: pointer; user-select: none; }

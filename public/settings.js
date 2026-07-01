@@ -12,8 +12,11 @@
   var THEME_IDS = new Set(THEMES.map(function (t) { return t.id; }));
   var DEFAULT_THEME = 'github-dark';
   var K_THEME = 'mdpreview.theme';
+  var K_SCALE = 'mdpreview.fontScale';
+  var SCALE_MIN = 0.8, SCALE_MAX = 1.6, SCALE_STEP = 0.1, SCALE_DEFAULT = 1;
 
   var theme = DEFAULT_THEME;
+  var scale = SCALE_DEFAULT;
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -32,6 +35,26 @@
     $('hljs-css').href = '/public/hljs-' + hljsFor(theme) + '.css';
     lsSet(K_THEME, theme);
     updateTileSelection(theme);
+  }
+
+  function clampScale(n) {
+    n = Number(n);
+    if (!isFinite(n)) return SCALE_DEFAULT;
+    n = Math.round(n * 10) / 10;                 // snap to a 0.1 grid
+    return Math.min(SCALE_MAX, Math.max(SCALE_MIN, n));
+  }
+
+  function applyFontScale(n) {
+    scale = clampScale(n);
+    document.documentElement.style.setProperty('--font-scale', String(scale));
+    lsSet(K_SCALE, String(scale));
+    updateScaleUi(scale);
+  }
+
+  function updateScaleUi(n) {
+    $('font-readout').textContent = Math.round(n * 100) + '%';
+    $('font-dec').disabled = n <= SCALE_MIN + 1e-9;
+    $('font-inc').disabled = n >= SCALE_MAX - 1e-9;
   }
 
   function buildTiles() {
@@ -70,8 +93,9 @@
 
   function initSettings() {
     buildTiles();
-    // Apply the saved theme (Task 5 will also apply it pre-paint to avoid a flash).
     applyTheme(lsGet(K_THEME));
+    // Reflect the saved scale (Task 5 applies it pre-paint; here we sync the UI + memory).
+    applyFontScale(lsGet(K_SCALE));
 
     $('settings-btn').addEventListener('click', function (e) {
       e.stopPropagation();
@@ -80,6 +104,21 @@
     $('settings-popover').addEventListener('click', function (e) { e.stopPropagation(); });
     document.addEventListener('click', closePopover);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePopover(); });
+
+    $('font-dec').addEventListener('click', function () { applyFontScale(scale - SCALE_STEP); });
+    $('font-inc').addEventListener('click', function () { applyFontScale(scale + SCALE_STEP); });
+    var resetScale = function () { applyFontScale(SCALE_DEFAULT); };
+    $('font-readout').addEventListener('click', resetScale);
+    $('font-readout').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); resetScale(); }
+    });
+
+    window.addEventListener('keydown', function (e) {
+      if (!e.ctrlKey) return;
+      if (e.key === '=' || e.key === '+') { e.preventDefault(); applyFontScale(scale + SCALE_STEP); }
+      else if (e.key === '-') { e.preventDefault(); applyFontScale(scale - SCALE_STEP); }
+      else if (e.key === '0') { e.preventDefault(); applyFontScale(SCALE_DEFAULT); }
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initSettings);
