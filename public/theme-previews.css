@@ -1,0 +1,6 @@
+.theme-tile--github-dark    { background:#0d1117; color:#c9d1d9; --sw:#58a6ff; font-family:-apple-system,"Segoe UI",system-ui,sans-serif; }
+.theme-tile--github-light   { background:#ffffff; color:#1f2328; --sw:#0969da; font-family:-apple-system,"Segoe UI",system-ui,sans-serif; }
+.theme-tile--dracula        { background:#282a36; color:#f8f8f2; --sw:#bd93f9; font-family:system-ui,sans-serif; }
+.theme-tile--nord           { background:#2e3440; color:#d8dee9; --sw:#88c0d0; font-family:system-ui,sans-serif; }
+.theme-tile--solarized-light{ background:#fdf6e3; color:#586e75; --sw:#268bd2; font-family:system-ui,sans-serif; }
+.theme-tile--sepia          { background:#f4ecd8; color:#5b4636; --sw:#8a5a2b; font-family:Georgia,"Times New Roman",serif; }

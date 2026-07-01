@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="/public/styles.css" />
 <link id="hljs-css" rel="stylesheet" href="/public/hljs-dark.css" />
 <link id="theme-css" rel="stylesheet" href="/public/themes/github-dark.css" />
+<link rel="stylesheet" href="/public/theme-previews.css" />
 </head>
 <body>
 <div id="app">
@@ -17,6 +18,13 @@
     <header id="main-header">
       <span id="current-file">(no file selected)</span>
       <span id="header-actions">
+        <button id="settings-btn" type="button" aria-haspopup="true" aria-expanded="false" title="Settings">⚙</button>
+        <div id="settings-popover" hidden>
+          <div class="settings-section">
+            <div class="settings-label">Theme</div>
+            <div id="theme-grid" role="radiogroup" aria-label="Theme"></div>
+          </div>
+        </div>
         <button id="edit-toggle" disabled>Edit</button>
         <button id="save-btn" disabled>Save</button>
       </span>
@@ -35,5 +43,6 @@
 <script src="/public/marked.min.js"></script>
 <script src="/public/highlight.min.js"></script>
 <script src="/public/app.js"></script>
+<script src="/public/settings.js"></script>
 </body>
 </html>
