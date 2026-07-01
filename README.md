@@ -31,6 +31,13 @@ When launched via the right-click menu, the Node process runs hidden (no console
 - Save with `Ctrl+S` or the Save button. Writes are atomic.
 - Drag-drop or paste images directly into the textarea. They're saved next to the markdown file, and a `![alt](filename)` reference is inserted at the cursor. Image size cap: 10 MB; allowed types: PNG, JPG, GIF, WEBP, SVG, BMP.
 
+### Themes & font size
+
+- Click the **⚙** button in the header to open settings.
+- **Theme:** pick from six themes (GitHub Dark, GitHub Light, Dracula, Nord, Solarized Light, Sepia). Each tile previews its own colors and font. The choice applies to the whole app instantly.
+- **Font size:** use **A−** / **A+** (or `Ctrl` `+` / `Ctrl` `-`), 80%–160%. Click the percentage (or `Ctrl` `0`) to reset to 100%.
+- Both preferences are saved in your browser (`localStorage`) and restored on the next launch. They're independent of each other and apply to every file.
+
 ### Image rendering rules
 
 - Relative paths resolve against the open markdown file's directory.
