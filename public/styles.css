@@ -131,7 +131,7 @@ body {
   position: absolute;
   inset: 8px;
   border: 2px dashed var(--accent);
-  background: rgba(13, 17, 23, 0.85);
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
   color: var(--accent);
   display: flex;
   align-items: center;
