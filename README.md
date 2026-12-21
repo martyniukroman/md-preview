@@ -44,6 +44,12 @@ When launched via the right-click menu, the Node process runs hidden (no console
 - Images must live inside the scan root. References that resolve outside show a placeholder.
 - Absolute `http(s)://` and `data:` URLs pass through untouched.
 
+### Video links
+
+- Click a relative link to a video (e.g. `[Part 1](<videos/part 1.mp4>)`) to play it in the page, with seeking. `Ctrl`+click opens it in its own tab.
+- Supported files: MP4, M4V, MOV, WEBM, OGV. Playback depends on the codecs your browser supports.
+- Like images, videos must live inside the scan root.
+
 ## Uninstall
 
 ```powershell

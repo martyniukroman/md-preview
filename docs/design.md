@@ -85,6 +85,8 @@ All paths are relative to the scan root. The server normalizes every incoming `p
 | POST   | `/api/upload?targetMd=<rel-md>&filename=<sanitized>`          | Saves an uploaded image next to the target markdown file, returning `{ "relPath": "<final-name>" }`.          |
 | GET    | `/api/events`                                                 | Server-Sent Events stream. Event `file-changed` data is `{"path":"<rel>"}`; `tree-changed` data is `{}`.      |
 
+`/api/asset` also serves videos (`.mp4`, `.m4v`, `.mov`, `.webm`, `.ogv`). These are streamed with HTTP range support (`206`, or `416` for an out-of-bounds range) and no ETag. The client rewrites relative video links to this endpoint and plays them in a `<dialog>`.
+
 Allowed image mime types for `/api/asset` and `/api/upload`: `image/png`, `image/jpeg`, `image/gif`, `image/webp`, `image/svg+xml`, `image/bmp`. Upload size cap: 10 MB; over that → `413 Payload Too Large`.
 
 ### Filename sanitization (uploads)
