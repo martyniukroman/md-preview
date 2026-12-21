@@ -98,6 +98,57 @@
     });
   }
 
+  // ---- Video links ----
+
+  // Keep in sync with VIDEO_MIME in preview.js.
+  const VIDEO_EXT = /\.(mp4|m4v|mov|webm|ogv)$/i;
+
+  // Points relative links to video files at the asset endpoint and plays them in
+  // an overlay. Ctrl/middle-click still opens the video in its own tab.
+  function rewriteVideoLinks(rootEl, mdRelPath) {
+    const mdDir = mdRelPath.slice(0, mdRelPath.lastIndexOf('/') + 1);
+    rootEl.querySelectorAll('a[href]').forEach((a) => {
+      const href = a.getAttribute('href');
+      if (/^([a-z][a-z0-9+.-]*:|\/|#)/i.test(href)) return; // absolute or in-page
+      let rel;
+      try { rel = decodeURIComponent(href.replace(/[?#].*$/, '')); } catch { return; }
+      if (!VIDEO_EXT.test(rel)) return;
+      // The server resolves ".." and rejects anything outside the scan root.
+      a.href = '/api/asset?path=' + encodeURIComponent(mdDir + rel);
+      a.addEventListener('click', (e) => {
+        if (e.ctrlKey || e.shiftKey || e.metaKey || e.altKey) return;
+        e.preventDefault();
+        openVideo(a.href, a.textContent);
+      });
+    });
+  }
+
+  function openVideo(src, title) {
+    $('video-title').textContent = title;
+    const player = $('video-player');
+    player.src = src;
+    $('video-dialog').showModal();
+    player.play().catch(() => { /* autoplay blocked: the controls still work */ });
+  }
+
+  $('video-player').addEventListener('error', () => {
+    if (!$('video-dialog').open) return;
+    $('video-dialog').close(); // the toast would be hidden behind the dialog
+    showToast('Could not play this video', true);
+  });
+  $('video-close').addEventListener('click', () => $('video-dialog').close());
+  $('video-dialog').addEventListener('click', (e) => {
+    if (e.target === $('video-dialog')) $('video-dialog').close(); // backdrop
+  });
+  $('video-dialog').addEventListener('close', () => {
+    // 'close' fires a frame late, by which time another video may be open.
+    if ($('video-dialog').open) return;
+    const player = $('video-player');
+    player.pause();
+    player.removeAttribute('src');
+    player.load(); // drops the connection so the file isn't held open
+  });
+
   function renderMarkdown(md, mdRelPath) {
     const html = marked.parse(md);
     const preview = $('preview');
@@ -106,6 +157,7 @@
       try { hljs.highlightElement(block); } catch (_) { /* unknown lang */ }
     });
     rewriteImages(preview, mdRelPath || '');
+    rewriteVideoLinks(preview, mdRelPath || '');
   }
 
   // ---- File selection ----

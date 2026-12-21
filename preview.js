@@ -7,6 +7,7 @@ const fsp = require('fs/promises');
 const path = require('path');
 const url = require('url');
 const { exec } = require('child_process');
+const { pipeline } = require('stream');
 
 // -------- Resolve scan root & initial file from CLI args --------
 
@@ -122,6 +123,15 @@ const IMAGE_MIME = {
 };
 const ALLOWED_IMAGE_TYPES = new Set(Object.values(IMAGE_MIME));
 
+// Keep in sync with VIDEO_EXT in public/app.js.
+const VIDEO_MIME = {
+  '.mp4':  'video/mp4',
+  '.m4v':  'video/mp4',
+  '.mov':  'video/quicktime',
+  '.webm': 'video/webm',
+  '.ogv':  'video/ogg',
+};
+
 // -------- Upload sanitization --------
 
 function extFromMime(mime) {
@@ -176,6 +186,57 @@ async function serveStatic(req, res, relUnderPublic) {
   }
 }
 
+// -------- Video streaming --------
+
+// Parses a single-range "Range" header. Returns null when the header is absent or
+// not a form we support (serve the whole file), or { start, end } inclusive.
+// An out-of-bounds range comes back as { invalid: true }.
+function parseRange(header, size) {
+  const m = /^bytes=(\d*)-(\d*)$/.exec((header || '').trim());
+  if (!m || (!m[1] && !m[2])) return null;
+  let start, end;
+  if (!m[1]) {                                  // "bytes=-N": last N bytes
+    const n = Number(m[2]);
+    if (n === 0) return { invalid: true };
+    start = Math.max(0, size - n);
+    end = size - 1;
+  } else {
+    start = Number(m[1]);
+    if (m[2] && Number(m[2]) < start) return null;
+    end = m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+  }
+  return start >= size ? { invalid: true } : { start, end };
+}
+
+// Streams rather than buffering, since videos can be gigabytes. Range support is
+// what lets the browser seek.
+async function serveVideo(req, res, abs, mime) {
+  let stat;
+  try { stat = await fsp.stat(abs); }
+  catch (e) {
+    res.writeHead(e.code === 'ENOENT' ? 404 : 500).end(e.code === 'ENOENT' ? 'Not Found' : 'Server error');
+    return;
+  }
+  if (!stat.isFile()) { res.writeHead(404).end('Not Found'); return; }
+
+  const range = parseRange(req.headers.range, stat.size);
+  if (range && range.invalid) {
+    res.writeHead(416, { 'Content-Range': `bytes */${stat.size}` }).end();
+    return;
+  }
+  const headers = {
+    'Content-Type': mime,
+    'Cache-Control': 'no-cache',
+    'Accept-Ranges': 'bytes',
+    'Content-Length': range ? range.end - range.start + 1 : stat.size,
+  };
+  if (range) headers['Content-Range'] = `bytes ${range.start}-${range.end}/${stat.size}`;
+  res.writeHead(range ? 206 : 200, headers);
+  if (stat.size === 0) { res.end(); return; }
+  // Seeking or closing the player aborts the request; pipeline closes the file.
+  pipeline(fs.createReadStream(abs, range || {}), res, () => {});
+}
+
 // -------- HTTP routing --------
 
 const server = http.createServer(async (req, res) => {
@@ -228,6 +289,7 @@ const server = http.createServer(async (req, res) => {
       try { abs = resolveInRoot(rel); }
       catch { res.writeHead(403).end('Forbidden'); return; }
       const ext = path.extname(abs).toLowerCase();
+      if (VIDEO_MIME[ext]) return serveVideo(req, res, abs, VIDEO_MIME[ext]);
       const mime = IMAGE_MIME[ext];
       if (!mime) { res.writeHead(415).end('Unsupported Media Type'); return; }
       let stat, data;
